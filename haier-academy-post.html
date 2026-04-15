@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haier Academy: Instagram Carousel</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue:    #005AAA;
+  --cyan:    #32BEFF;
+  --navy:    #001E64;
+  --beige1:  #FFFAF2;
+  --beige2:  #FAF1E1;
+  --beige3:  #EADFCC;
+  --grey:    #6F6F6F;
+  --black:   #0D0D0D;
+  --white:   #FFFFFF;
+  --slide-size: 540px;
+}
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: #0D0D0D;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 24px 80px;
+  color: white;
+}
+
+/* ── Header ── */
+.header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.header .label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 10px;
+}
+.header h1 {
+  font-size: 22px;
+  font-weight: 800;
+  color: white;
+  letter-spacing: -0.5px;
+}
+.header .sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: #555;
+  margin-top: 6px;
+}
+
+/* ── Viewer layout ── */
+.viewer-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.nav-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.6);
+  font-size: 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.nav-btn:hover:not(:disabled) {
+  background: rgba(255,255,255,0.1);
+  color: white;
+  border-color: rgba(255,255,255,0.25);
+}
+.nav-btn:disabled { opacity: 0.2; cursor: default; }
+
+/* ── Slide frame ── */
+.slide-frame {
+  width: var(--slide-size);
+  height: var(--slide-size);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.06);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+.slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ── Dots ── */
+.dots {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+.dot {
+  height: 5px;
+  background: #333;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.3s;
+  width: 20px;
+}
+.dot.active {
+  background: var(--blue);
+  width: 28px;
+}
+
+/* ── Thumbnails ── */
+.thumbs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 48px;
+}
+.thumb {
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+  opacity: 0.45;
+  flex-shrink: 0;
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.thumb.active {
+  border-color: var(--blue);
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(0,90,170,0.3);
+}
+.thumb:hover { opacity: 0.75; }
+.thumb.active:hover { opacity: 1; }
+
+/* ── Caption block ── */
+.caption-block {
+  width: var(--slide-size);
+  background: #181818;
+  border-radius: 16px;
+  padding: 24px 28px;
+  border: 1px solid #222;
+}
+.caption-block .caption-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 12px;
+}
+.caption-block .caption-text {
+  font-size: 12px;
+  font-weight: 400;
+  color: #bbb;
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+.caption-block .hashtags {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--blue);
+  line-height: 1.8;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 1: COVER
+══════════════════════════════════════ */
+.s1-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url('./hf_20260415_133947_34111be7-9da0-4ac6-986b-a2cf8f88f666.png');
+  background-size: cover;
+  background-position: center 25%;
+}
+.s1-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0,10,30,0.82) 0%,
+    rgba(0,10,30,0.20) 40%,
+    rgba(0,10,30,0.10) 58%,
+    rgba(0,8,25,0.80) 100%
+  );
+}
+.s1-content {
+  position: absolute;
+  inset: 0;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.s1-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.s1-logo {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 5px;
+  color: white;
+  text-transform: uppercase;
+}
+.s1-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.75);
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 5px 13px;
+  border-radius: 20px;
+}
+.s1-bottom {}
+.s1-pre {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 8px;
+}
+.s1-headline {
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -2px;
+  color: white;
+  margin-bottom: 16px;
+}
+.s1-headline .hl {
+  color: var(--cyan);
+  display: block;
+  font-style: italic;
+}
+.s1-rule {
+  width: 40px;
+  height: 2px;
+  background: rgba(255,255,255,0.25);
+  margin-bottom: 14px;
+  border-radius: 2px;
+}
+.s1-sub {
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.55;
+  max-width: 240px;
+  margin-bottom: 22px;
+}
+.s1-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.s1-cta {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--blue);
+  background: white;
+  padding: 8px 18px;
+  border-radius: 20px;
+}
+.s1-counter {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 1px;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 2: CRISPER DRAWER
+══════════════════════════════════════ */
+.s2 {
+  background: var(--beige1);
+}
+.s2-bg {
+  position: absolute;
+  inset: 0 0 56% 0; /* top 44% */
+  background-image: url('./hf_20260415_134015_dfec5988-4573-4f42-bd52-642e194be878.png');
+  background-size: cover;
+  background-position: center 65%;
+}
+.s2-bg::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 60px;
+  background: linear-gradient(to top, var(--beige1), transparent);
+}
+.s2-panel {
+  position: absolute;
+  inset: 44% 0 0 0;
+  background: var(--beige1);
+  padding: 0 28px 24px;
+  display: flex;
+  flex-direction: column;
+}
+.s2-step-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: -18px;
+  margin-bottom: 12px;
+}
+.step-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0,90,170,0.35);
+}
+.zone-chip {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--blue);
+  background: rgba(0,90,170,0.1);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.slide-headline {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--black);
+  line-height: 1.12;
+  letter-spacing: -0.5px;
+  margin-bottom: 10px;
+}
+.rule-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.rule-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #444;
+  line-height: 1.4;
+}
+.rdot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.temp-badge {
+  display: inline-block;
+  background: var(--blue);
+  color: white;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  padding: 7px 16px;
+  border-radius: 10px;
+  margin-top: 10px;
+  align-self: flex-start;
+}
+.slide-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--beige3);
+}
+.slide-footer-logo {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.slide-footer-num {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #ccc;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 3: DOOR SHELVES
+══════════════════════════════════════ */
+.s3 { background: #FFF8F0; }
+.s3-bg {
+  position: absolute;
+  inset: 0 0 52% 0;
+  background-image: url('./hf_20260415_134034_6dc8a492-52f6-4332-aca4-1f8de61df825.png');
+  background-size: cover;
+  background-position: center 30%;
+}
+.s3-bg::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 70px;
+  background: linear-gradient(to top, #FFF8F0, transparent);
+}
+.s3-panel {
+  position: absolute;
+  inset: 48% 0 0 0;
+  background: #FFF8F0;
+  padding: 0 28px 24px;
+  display: flex;
+  flex-direction: column;
+}
+.s3-step-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: -18px;
+  margin-bottom: 12px;
+}
+.s3-tip-box {
+  background: rgba(0,90,170,0.07);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  padding: 9px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--blue);
+  line-height: 1.4;
+  margin-top: 10px;
+}
+.s3-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #E8D8C0;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 4: MAIN SHELF
+══════════════════════════════════════ */
+.s4-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url('./hf_20260415_134044_d268accc-9f19-457c-8645-2602edfcce14.png');
+  background-size: cover;
+  background-position: center 15%;
+}
+.s4-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0,8,30,0.25) 0%,
+    rgba(0,8,30,0.10) 30%,
+    rgba(0,12,45,0.88) 52%,
+    rgba(0,10,40,0.96) 100%
+  );
+}
+.s4-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 28px 26px;
+}
+.s4-step-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.s4-zone-chip {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  background: rgba(50,190,255,0.12);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.s4-headline {
+  font-size: 20px;
+  font-weight: 900;
+  color: white;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  margin-bottom: 12px;
+}
+.s4-rules {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.s4-rules li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.4;
+}
+.s4-rdot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.s4-pills {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.s4-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+.s4-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+/* ══════════════════════════════════════
+   SLIDE 5: CTA
+══════════════════════════════════════ */
+.s5-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url('./hf_20260415_134101_7d79ae09-b51d-4fd9-b28f-ad4387b8191b.png');
+  background-size: cover;
+  background-position: center;
+}
+.s5-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0,15,50,0.55) 0%,
+    rgba(0,8,30,0.80) 100%
+  );
+}
+.s5-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px;
+  text-align: center;
+}
+.s5-logo {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: white;
+  margin-bottom: 6px;
+}
+.s5-logo-rule {
+  width: 32px;
+  height: 1.5px;
+  background: var(--cyan);
+  border-radius: 2px;
+  margin: 0 auto 28px;
+}
+.s5-headline {
+  font-size: 28px;
+  font-weight: 900;
+  color: white;
+  line-height: 1.1;
+  letter-spacing: -0.8px;
+  margin-bottom: 6px;
+}
+.s5-headline .accent { color: var(--cyan); font-style: italic; }
+.s5-sub {
+  font-size: 10.5px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+.s5-follow-btn {
+  background: var(--cyan);
+  color: var(--navy);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 11px 26px;
+  border-radius: 24px;
+  margin-bottom: 20px;
+  display: inline-block;
+}
+.s5-tags {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.s5-tags span {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgba(50,190,255,0.6);
+  letter-spacing: 0.3px;
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="label">Week 1 · May 2026 · Instagram</div>
+  <h1>Haier Academy</h1>
+  <div class="sub">5-slide carousel · 1080 × 1080px</div>
+</div>
+
+<!-- Viewer -->
+<div class="viewer-row">
+  <button class="nav-btn" id="prev-btn" onclick="navigate(-1)" disabled>&#8249;</button>
+
+  <div class="slide-frame">
+
+    <!-- SLIDE 1: COVER -->
+    <div class="slide active" id="s1">
+      <div class="s1-bg"></div>
+      <div class="s1-overlay"></div>
+      <div class="s1-content">
+        <div class="s1-top">
+          <div class="s1-logo">Haier</div>
+          <div class="s1-tag">Academy</div>
+        </div>
+        <div class="s1-bottom">
+          <div class="s1-pre">Fridge Masterclass</div>
+          <div class="s1-headline">
+            Your Fridge<br>Has
+            <span class="hl">Superpowers.</span>
+          </div>
+          <div class="s1-rule"></div>
+          <div class="s1-sub">Most people use 30% of their fridge's potential. Here's how to use all of it.</div>
+          <div class="s1-footer">
+            <div class="s1-cta">Swipe to learn →</div>
+            <div class="s1-counter">1 · 2 · 3 · 4 · 5</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: CRISPER DRAWER -->
+    <div class="slide" id="s2">
+      <div class="s2-bg"></div>
+      <div class="s2-panel">
+        <div class="s2-step-row">
+          <div class="step-circle">1</div>
+          <div class="zone-chip">Crisper Drawer</div>
+        </div>
+        <div class="slide-headline">Keep Veg<br>Fresher, Longer</div>
+        <ul class="rule-list">
+          <li><span class="rdot"></span>Set humidity to <strong>HIGH</strong> for leafy greens, they need moisture to stay crisp</li>
+          <li><span class="rdot"></span>Set to <strong>LOW</strong> for fruit. Excess moisture causes mould</li>
+          <li><span class="rdot"></span>Never store ethylene-producing fruit (apples, pears) next to veg. They accelerate ripening</li>
+        </ul>
+        <div class="temp-badge">2 – 5°C</div>
+        <div class="slide-footer">
+          <div class="slide-footer-logo">Haier</div>
+          <div class="slide-footer-num">Academy · 2 / 5</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: DOOR SHELVES -->
+    <div class="slide" id="s3">
+      <div class="s3-bg"></div>
+      <div class="s3-panel">
+        <div class="s3-step-row">
+          <div class="step-circle">2</div>
+          <div class="zone-chip">Door Shelves</div>
+        </div>
+        <div class="slide-headline" style="color:var(--black);">The Warmest<br>Zone. Use It Right</div>
+        <ul class="rule-list">
+          <li><span class="rdot"></span>Condiments, juices &amp; drinks belong here. They tolerate 6–10°C without issue</li>
+          <li><span class="rdot"></span>Never store <strong>eggs or milk</strong> on the door. Temperature swings cut shelf life by up to 50%</li>
+          <li><span class="rdot"></span>Butter stays perfectly soft here without going rancid</li>
+        </ul>
+        <div class="s3-tip-box">💡 Move your eggs to the main shelf today. You'll notice the difference.</div>
+        <div class="s3-footer">
+          <div class="slide-footer-logo">Haier</div>
+          <div class="slide-footer-num" style="color:#ccc;">Academy · 3 / 5</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: MAIN SHELF -->
+    <div class="slide" id="s4">
+      <div class="s4-bg"></div>
+      <div class="s4-overlay"></div>
+      <div class="s4-content">
+        <div class="s4-step-row">
+          <div class="step-circle" style="background:var(--cyan);color:var(--navy);">3</div>
+          <div class="s4-zone-chip">Main Shelf</div>
+        </div>
+        <div class="s4-headline">Stack Smart,<br>Not Random</div>
+        <ul class="s4-rules">
+          <li>
+            <span class="s4-rdot" style="background:var(--cyan);"></span>
+            <span><strong style="color:white;">Top shelf:</strong> ready-to-eat food, leftovers, drinks. Coldest zone, safest from cross-contamination</span>
+          </li>
+          <li>
+            <span class="s4-rdot" style="background:#AAD4F5;"></span>
+            <span><strong style="color:rgba(255,255,255,0.85);">Middle:</strong> dairy, eggs in sealed containers, cooked food</span>
+          </li>
+          <li>
+            <span class="s4-rdot" style="background:#7AB8E8;"></span>
+            <span><strong style="color:rgba(255,255,255,0.85);">Bottom:</strong> raw meat only. Always on a plate, always covered</span>
+          </li>
+        </ul>
+        <div class="s4-pills">
+          <div class="s4-pill" style="background:var(--cyan);color:var(--navy);">Raw meat → Bottom only</div>
+          <div class="s4-pill" style="background:rgba(50,190,255,0.12);color:var(--cyan);">Dairy → Middle shelf</div>
+        </div>
+        <div class="s4-footer">
+          <div style="font-size:9px;font-weight:800;letter-spacing:4px;color:rgba(255,255,255,0.5);text-transform:uppercase;">Haier</div>
+          <div style="font-size:9px;font-weight:600;letter-spacing:1.5px;color:rgba(255,255,255,0.3);text-transform:uppercase;">Academy · 4 / 5</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: CTA -->
+    <div class="slide" id="s5">
+      <div class="s5-bg"></div>
+      <div class="s5-overlay"></div>
+      <div class="s5-content">
+        <div class="s5-logo">Haier</div>
+        <div class="s5-logo-rule"></div>
+        <div class="s5-headline">
+          More Creation,<br>
+          <span class="accent">More Possibilities.</span>
+        </div>
+        <div class="s5-sub">New tips every week.<br>Follow to never miss a drop.</div>
+        <div class="s5-follow-btn">Follow @haiereurope →</div>
+        <div class="s5-tags">
+          <span>#HaierAcademy</span>
+          <span>#SmartHome</span>
+          <span>#FridgeTips</span>
+          <span>#HaierEurope</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /slide-frame -->
+
+  <button class="nav-btn" id="next-btn" onclick="navigate(1)">&#8250;</button>
+</div><!-- /viewer-row -->
+
+<!-- Dots -->
+<div class="dots">
+  <div class="dot active" onclick="goTo(0)"></div>
+  <div class="dot" onclick="goTo(1)"></div>
+  <div class="dot" onclick="goTo(2)"></div>
+  <div class="dot" onclick="goTo(3)"></div>
+  <div class="dot" onclick="goTo(4)"></div>
+</div>
+
+<!-- Thumbnails -->
+<div class="thumbs">
+  <div class="thumb active" onclick="goTo(0)">
+    <img src="./hf_20260415_133947_34111be7-9da0-4ac6-986b-a2cf8f88f666.png" alt="Cover">
+  </div>
+  <div class="thumb" onclick="goTo(1)">
+    <img src="./hf_20260415_134015_dfec5988-4573-4f42-bd52-642e194be878.png" alt="Crisper">
+  </div>
+  <div class="thumb" onclick="goTo(2)">
+    <img src="./hf_20260415_134034_6dc8a492-52f6-4332-aca4-1f8de61df825.png" alt="Door Shelves">
+  </div>
+  <div class="thumb" onclick="goTo(3)">
+    <img src="./hf_20260415_134044_d268accc-9f19-457c-8645-2602edfcce14.png" alt="Main Shelf">
+  </div>
+  <div class="thumb" onclick="goTo(4)">
+    <img src="./hf_20260415_134101_7d79ae09-b51d-4fd9-b28f-ad4387b8191b.png" alt="CTA">
+  </div>
+</div>
+
+<!-- Caption -->
+<div class="caption-block">
+  <div class="caption-label">Suggested Instagram Caption</div>
+  <div class="caption-text">
+    Your fridge has zones. Most people don't use them. 🧊<br><br>
+    Swipe through our Haier Academy guide and learn how to make every shelf work harder, from the crisper drawer to the door, nothing goes to waste.<br><br>
+    Save this post and send it to someone whose fridge could use some order. 👀
+  </div>
+  <div class="hashtags">
+    #HaierAcademy #HaierEurope #FridgeTips #SmartHome #HomeHacks #KitchenOrganization #FoodStorage #MoreCreationMorePossibilities
+  </div>
+</div>
+
+<script>
+  let current = 0;
+  const total = 5;
+
+  function goTo(idx) {
+    const slides = document.querySelectorAll('.slide');
+    const dots   = document.querySelectorAll('.dot');
+    const thumbs = document.querySelectorAll('.thumb');
+
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    thumbs[current].classList.remove('active');
+
+    current = idx;
+
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+    thumbs[current].classList.add('active');
+
+    document.getElementById('prev-btn').disabled = current === 0;
+    document.getElementById('next-btn').disabled = current === total - 1;
+  }
+
+  function navigate(dir) {
+    const next = current + dir;
+    if (next >= 0 && next < total) goTo(next);
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') navigate(1);
+    if (e.key === 'ArrowLeft')  navigate(-1);
+  });
+</script>
+</body>
+</html>
